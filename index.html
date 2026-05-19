@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>⚡ Raj Kumar Birthday ⚡</title>
+
+<style>
+body {
+    margin: 0;
+    background: black;
+    color: #00ffcc;
+    font-family: monospace;
+    overflow: hidden;
+    text-align: center;
+}
+
+#intro {
+    position: absolute;
+    width: 100%;
+    top: 35%;
+    font-size: 22px;
+}
+
+#main {
+    display: none;
+    margin-top: 120px;
+}
+
+h1 {
+    font-size: 65px;
+    text-shadow: 0 0 25px #00ffcc;
+    animation: glow 1.5s infinite alternate;
+}
+
+@keyframes glow {
+    from { text-shadow: 0 0 10px #00ffcc; }
+    to { text-shadow: 0 0 35px #00ffcc; }
+}
+
+#name {
+    font-size: 42px;
+    color: white;
+    margin-top: 10px;
+    text-shadow: 0 0 15px #00ffcc;
+}
+
+button {
+    margin-top: 40px;
+    padding: 15px 30px;
+    font-size: 18px;
+    border: 2px solid #00ffcc;
+    background: transparent;
+    color: #00ffcc;
+    border-radius: 30px;
+    cursor: pointer;
+    box-shadow: 0 0 10px #00ffcc;
+}
+
+button:hover {
+    background: #00ffcc;
+    color: black;
+}
+
+canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+}
+</style>
+</head>
+
+<body>
+
+<div id="intro"></div>
+
+<div id="main">
+    <h1>🎂 HAPPY BIRTHDAY ⚡</h1>
+    <div id="name">Raj Kumar</div>
+    <p>Power Level: MAX ⚡<br>Un life full ah energy irukanum da!</p>
+    <button onclick="startCelebration()">🚀 START CELEBRATION 🚀</button>
+</div>
+
+<canvas id="canvas"></canvas>
+
+<script>
+/* ================= INTRO ================= */
+const lines = [
+"> Booting Birthday System...",
+"> Loading Happiness...",
+"> Charging Energy...",
+"> Target Locked: Raj Kumar",
+"> Ready ⚡"
+];
+
+let i = 0, j = 0;
+const intro = document.getElementById("intro");
+
+function typeEffect() {
+    if (i < lines.length) {
+        if (j < lines[i].length) {
+            intro.innerHTML += lines[i][j];
+            j++;
+            setTimeout(typeEffect, 35);
+        } else {
+            intro.innerHTML += "<br>";
+            i++;
+            j = 0;
+            setTimeout(typeEffect, 400);
+        }
+    } else {
+        setTimeout(() => {
+            intro.style.display = "none";
+            document.getElementById("main").style.display = "block";
+        }, 800);
+    }
+}
+typeEffect();
+
+/* ================= FIREWORKS ================= */
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let fireworks = [];
+
+class Firework {
+    constructor(x, y) {
+        this.particles = [];
+        for (let i = 0; i < 100; i++) {
+            this.particles.push({
+                x: x,
+                y: y,
+                angle: Math.random() * Math.PI * 2,
+                speed: Math.random() * 6 + 2,
+                alpha: 1
+            });
+        }
+    }
+
+    update() {
+        this.particles.forEach(p => {
+            p.x += Math.cos(p.angle) * p.speed;
+            p.y += Math.sin(p.angle) * p.speed;
+            p.speed *= 0.96;
+            p.alpha -= 0.01;
+        });
+    }
+
+    draw() {
+        this.particles.forEach(p => {
+            ctx.globalAlpha = p.alpha;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, 2, 0, Math.PI * 2);
+            ctx.fillStyle = "#00ffcc";
+            ctx.fill();
+        });
+        ctx.globalAlpha = 1;
+    }
+}
+
+function animate() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    fireworks.forEach((fw, index) => {
+        fw.update();
+        fw.draw();
+
+        if (fw.particles[0].alpha <= 0) {
+            fireworks.splice(index, 1);
+        }
+    });
+
+    requestAnimationFrame(animate);
+}
+animate();
+
+/* ================= CELEBRATION ================= */
+function startCelebration() {
+
+    // 🔊 TEXT TO SPEECH (MAIN FEATURE)
+    let msg = new SpeechSynthesisUtterance(
+        "Happy Birthday macha! Treat venum da Raj Kumar!"
+    );
+    msg.rate = 0.9;
+    msg.pitch = 1.1;
+    speechSynthesis.speak(msg);
+
+    // 🎇 Auto fireworks
+    setInterval(() => {
+        let x = Math.random() * canvas.width;
+        let y = Math.random() * canvas.height / 2;
+        fireworks.push(new Firework(x, y));
+    }, 500);
+}
+
+/* Extra click fireworks */
+window.addEventListener("click", (e) => {
+    fireworks.push(new Firework(e.clientX, e.clientY));
+});
+</script>
+
+</body>
+</html>
